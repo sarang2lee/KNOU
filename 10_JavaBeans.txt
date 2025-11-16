@@ -1,0 +1,195 @@
+제 10 장 자바빈(JavaBeans) 사용하기
+
+자바빈이란 사용자가 정의한 자바 클래스를 말한다. 즉, JSP 프로그램에서 사용할 수 있는 사용자 정의 자바 클래스를 자바빈이라고 한다. 자바빈은 JSP 프로그래밍에 필수적인 요소는 아니다. JSP 프로그램 안에 자바 코드를 넣을 수 있기 때문에 자바빈을 사용하지 않더라도 프로그래밍이 가능하다. 
+
+그렇다면 왜 자바빈을 사용하는 것일까?
+
+우선 자바빈을 사용하면 한 개 JSP 프로그램에서 실행 결과를 생성시켜 주는 비즈니스 로직과 생성된 실행 결과를 화면에 보여 주는 부분인 프레젠테이션 로적을 분리할 수 있다. 비즈니스 로직 부분을 자바빈으로 구현하고 나머지 화면 출력 부분을 HTML과 JSP 기본 문법으로 구현하면 프로그램이 좀 더 깔끔해진다. 
+
+두 번째로 자바빈을 사용하면 한번 만들어 놓은 자바빈을 다른 프로그램에 재사용할 수 있다. JSP 문법으로도 클래스나 메서드를 정의할 수는 있지만 그렇게 정의된 클래스나 메서드는 해당 JSP 페이지에서만 사용 가능하다. 하지만 자바빈은 별도의 클래스 파일로 존재하기 때문에 여러 JSP 페이지에서 공통으로 사용할 수 있다.
+
+
+	10.1 자바빈을 왜 사용하는가?
+
+	10.2 자바빈 설계 규약
+
+00. 
+첫 번째 자바빈 설계 규약은 생성자와 관련된 것인데, 자바빈 클래스에 생성자가 반드시 정의되어야 하는 것은 아니지만 생성자를 넣으려면 파라미터가 없는 기본 생성자가 반드시 포함되어야 한다는 것이다. 기본 생성자 없이 파라미터가 있는 생성자를 정의하면 오류가 발생한다.
+
+01.
+두 번쩨 규약은 자바빈 클래스에 정의 되는 속성에 대한 것으로, 일반적인 자바 클래스와 마찬가지로 자바빈 클래스도 속성과 메서드로 구성된다. 자바빈 설계규약에 맞는 자바빈 클래스를 정의하려면 자바빈 클래스의 모든 속성에 대한 getter 메서드와 setter 메서드를 정의해야 한다. 즉, 자바빈 클래스에 정의된 속성 하나에 대해 getter 메서드, setter 메서드가 한 쌍씩 정의 되어야 한다.
+
+02.
+getter 메서드는 속성 값을 리턴하는 메서드로서 다음과 같은 형태로 정의된다.
+
+	public <데이터 타입> getXXXX(void) {
+		return XXXX;
+	}
+
+setter 메서드는 속성에 값을 설정하는 메서드로서 다음과 같은 형태로 정의된다.
+
+	public void setXXXX(<데이터 타입> a) {
+	XXXX = a;
+	}
+
+03.
+여기서 XXXX는 해당 속성의 이름이다. MemberInfo 클래스를 다음과 같이 정의했다고 하자.
+
+	public class MemberInfo {
+		private String name;
+		private int age;
+
+04.
+이들 두 속성(name, age)에 대한 getter 메서드는 다음과 같이 정의된다.
+
+	public String getName() {	// name 속성의 getter 메서드
+		return name;
+
+	public int getAge()	{	// age 속성의 getter 메서드
+		return age;
+
+getter 메서드는 해당 속성의 데이터 타입을 리턴 타입으로 하고 'get속성이름' 형태의  이름을 가진다. 이때 '속성이름'의 첫 글자는 대문자로 써야 한다.
+
+05.
+setter 메서드는 다음과 같이 정의된다.
+
+	public void setName(String name)	{	// name 속성의 setter 메서드
+		this.name = name;
+
+	publuc void setAge(int age)	{	// age 속성의 setter 메서드
+		this.age = age;
+
+06. 
+결과적으로 자바빈 설계 규약을 준수하는 MemberInfo  클래스는 다음과 같다.
+
+public class MemberInfo	{
+	private String name;
+	private int age;
+
+	public String getName()	{
+		return name;
+	}
+
+	public int getAge()	{
+		return age;
+	}
+	public void setName(String name)	{
+		this.name = name;
+
+	}
+
+	public void setAge(int age)	{
+		this.age = age;
+	}
+}
+
+07. 자바빈 설계 규약
+
+	1) 생성자를 포함시키려면, 먼저 파라미터 없는 기본 생성자가 반드시 정의되어야 한다.
+	2) 클래스 속성들에 대해서 setter 메서드, getter 메서드가 정의되어야 한다.
+	3) getter 메서드는 파라미터가 없는 메서드여야 하고, 해당 속성의 데이터 타입과 일치하는 리턴 타입을 가져야 한다.
+	4) setter 메서드는 해당 속성과 데이터 타입이 일치하는 하나의 파라미터를 가져야 한다.
+	
+	getter 메서드, setter 메서드는 이클립스에서 자동으로 생성시킬 수 있다.
+
+
+	10.3 자바빈 사용하기
+
+	1. 자바빈 사용하기
+
+00.
+자바빈을 공부하기 위해 우선 이클립스에 'BeanExam'이라는 이름의 Dynamic Web Project를 새로 만들자.
+
+01.
+이클립스에서 JSP 파일들은 Project Explorer에서 'src/main/webapp'에 위치하게 되고 자바빈 클래스로 사용할 자바 파일들은 'src/main/java'에 위치하게 된다.
+
+	3. <jsp:useBean> 액션 태그 사용하기
+
+00.
+<jsp:useBean> 액션 태그는 자바빈 클래스를 JSP 페이지에서 사용할 수 있도록 자바빈 객체를 생성하는 기능을 제공한다. 기본 형식은 다음과 같다.
+
+	<jsp:useBean id="자바빈이름" class="패키지.클래스이름" scope="범위" />		
+
+	*** 범위(scope)는 page가 기본값이며 page, request, session, application 가운데 한 가지 값으로 설정한다.
+
+	<jsp:useBean id="meminfo" class="com.member.MemberInfo" scope="page" />
+
+01.
+<jsp:useBean> 액션 태그에서 속성 id의 값으로 설정된 'meminfo'는 마치 MemberInfo 클래스로 선언된 객체 변수처럼 사용된다. 즉, meminfo 객체 변수를 이용하여 MemberInfo 클래스의 속성 및 메서드를 사용할 수 있다.
+
+02.
+<jsp:useBean> 액션 태그의 scope 속성은 자바빈 객체의 사용 범위를 설정할 때 사용된다. 
+scope 로 설정되는 사용 범위 내에 같은 이름의 자바빈 객체가 존재하지 않으면 새로운 자바빈 객체를 생성하여 사용할 수 있게 하고, scope 로 설정되는 사용 범위 내에서 같은 이름의 자바빈 객체가 존재하면 그것을 자바빈 객체로 사용하게 된다.
+
+	3. <jsp:setProperty>, <jsp:getProperty> 액션 태그 사용하기
+
+00.
+ <jsp:setProperty>, <jsp:getProperty>  액션 태그는 <jsp:useBean> 액션 태그와 함께 사용하며 자바빈 객체의 속성 값을 변경하거나 읽어 올 수 있다.
+
+01.
+ <jsp:setProperty> 액션 태그는 자바빈 객체의 속성 값을 설정하는데 사용된다. 기본 문법은 다음과 같다.
+
+	 <jsp:setProperty name="자바빈이름" property="속성이름" value="속성값" />
+02.
+<jsp:setProperty> 액션 태그는 MemberInfo 클래스에서 정의된 각 속성의 setter 메서드와 같은 기능을 갖는다. 따라서 자바빈 객체를 생성한 후 <jsp:setProperty> 액션 태그를 사용하여 age 속성 값을 결정하는 다음과 같은 효과가 있다.
+
+	meminfo.setAge(59);
+03.
+만약 다음과 같이 <jsp:setProperty> 액션 태그가 <jsp:useBean> 액션 태그의 내부에서 사용되면 자바빈 객체가 생성되는 경우에만 실행된다.
+
+	<jsp:useBean id="meminfo" class="com.member.MemberInfo" scope="request">
+		<jsp:setProperty name="meminfo" property="age" value="59" />
+	</jsp:useBean>
+04.
+<jsp:getProperty> 액션 태그는 자바빈 객체의 속성 값을 읽어 오는 용도로 사용된다. 기본 문법은 다음과 같다.
+
+	<jsp:getProperty name="자바빈이름" property="속성이름" />
+
+
+	10.4 자바빈 예제
+
+폼을 통해 입력받은 데이터를 자바빈 객체의 속성에 설정하고 자바빈 객체의 공유를 통해 입력된 데이터를 다른 페이지에서 출력할 수 있도록 한다.
+
+	BoardData.java	: 자바빈 클래스
+	write_form.jsp	: 게시물 작성을 위한 폼을 포함하고 있는 페이지
+	write.jsp	: write_form.jsp에서 작성된 데이터를 받아 자바빈 객체에 설정하고 view.jsp 페이지로 포워딩 시킴
+	view.jsp	: write.jsp 에서 저장된 자바빈 객체의 내용을 출력함.
+
+	1. BoardData.java (자바빈 클래스) 
+	2. write_form.jsp 
+	3. write.jsp 작성하기
+	
+액션 태그 <jsp:setProperty>는 잦바빈 객체의 속성에 값을 설정하는 기능을 수행하는데, property 속성의 값을 '*'로 설정하면 폼을 통해 넘어오는 요청 파라미터들, 즉 폼에서 지정된 이름의 파라미터에 담겨 넘어오는 값들이 자바빈 객체에서 같은 이름의 속성에 대입된다.
+예를 들어 입력 폼 <input type="text" name="title">에 입력된 데이터 값은 자바빈 객체 boardData의 속성 'title'에 저장되는 것이다.
+따라서 입력 폼에 입력된 데이터들을 일일이 자바빈 객체 속성에 입력할 필요가 없어진다.
+
+	4. view.jsp 작성하기
+
+	<jsp:setProperty name="boardData" property="*" /> 를 풀어쓰면 아래와 같다.
+
+ 	boardData.setTitle(requset.getParameter("title");
+	boardData.setWriter(requset.getParameter("writer");
+	ioardData.setText(requset.getParameter("text");
+	boardData.setPass(requset.getParameter("pass");
+	
+
+
+제 10 장 자바빈 사용하기 (Summary)
+
+1. 자바빈이란 사용자가 정의한 자바 클래스를 의미한다. 즉, JSP 페이지에서 사용할 수 있는 사용자 정의 자바 클래스를 자바빈이라고 한다.
+
+2. 자바빈을 사용하면 비즈니스 로직(business logic)과 프레젠테이션 로직(presentation logic)을 분리할 수 있다.
+
+3. 자바빈을 사용하면 한번 만들어 놓은 자바빈을 다른 페이지에서 재사용할 수 있다.
+
+4. 자바빈 클래스에 생성자가 반드시 정의되어야 하는 것은 아니지만 생성자를 정의라려면 먼저 파라미터가 없는 기본 생성자분터 정의해야 한다. 기본 생성자없이 파라미터 있는 생성자를 정의하면 오류가 발생한다.
+
+5. 자바빈 설계 규약에 맞는 자바빈 클래스를 정의하기 위해서는 자바빈 클래스의 모듲 속성에 대해 getter 메서드와 setter 메서드를 정의해야 한다. (이클립스가 자동으로 만들어 준다)
+
+6. <jsp:useBean> 액션 태그는 자바빈 클래스를 JSP 페이지에서 사용할 수 있도록 자바빈 객체를 생성하는 기능을 제공한다. 기본 형식은 다음과 같다.
+
+	<jsp:useBean id="자바빈이름" class = "패키지.클래스이름" scope="범위" />
+
+7. <jsp:useBean> 액션 태그로 자바빈 객체를 선언할 때 scope로 설정된 사용 범위 내에 같은 이름의 자바빈 객체가 이미 존재한다면 객체 생성 없이 기존 자바빈 객체를 사용할 수 있도록 한다.
+
+8. <jsp:setproperty>, <jsp:getProperty> 액션 태그는 <jsp:useBean> 액션 태그와 함께 사용하여 자바빈 객체의 속성 값을 변경하거나 읽어 올 수 있다.

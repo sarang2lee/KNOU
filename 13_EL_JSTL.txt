@@ -1,0 +1,414 @@
+제 13 장 표현 언어와 JSTL
+
+표현 언어는 JSP 2.0 버전부터 추가된 새로운 기능이다. 표현 언어는 스크립트 언어의 일종으로 간결한 형태로 수식을 표현하기 때문에 최근에 널리 사용되고 있다. 표현 언어는 표현식을 대신할 수 있고 JSP 페이지에서 스크립트의 사용을 줄여 준다.
+JSTL은 개발자가 직접 작성하여 사용하는 사용자 정의 태그 중에서 활용도가 높은 기능의 태그들을 모아 표준화시킨 표준태그 라이브러리이다.
+
+    13.1 표현 언어 (Expression Language, EL)
+
+00.
+표현 언어는 자바 코드를 대신해서 액션 태그의 속성 값을 지정하는 역할을 한다. 기능은 다음과 같다.
+
+    1) 수식, 관계, 논리 연산자 제공
+    2) 자바 클래스 메서드를 이용한 함수 호출 가능
+    3) 집합 객체에 대한 접근 방법 제공
+    4) JSP 내장 객체가 제공하는 영역 사용
+    5) 별도의 내장 객체 제공
+
+    1. 기본 문법
+
+00.
+표현 언어는 자바스크립트(JavaScript)를 좀 더 확장한 특징을 가지고 있는데. 일반 자바 코드에 비해 null 값을 갖는 변수에 좀 더 관대하고 데이터 형 변환을 조금 더 자동적으로 해 준다. 다시 말해서 어떤 변수 값이 null이라고 해도 예외 발생을 최소화시켜 주고 데이터 형 변환을 좀 더 융통성 있게 자동으로 처리해 준다.
+
+01.
+표현 언어는 JSP의 스크립트 요소인 스크립트릿, 표현식, 선언부를 제외한 나머지 부분에서 사용할 수 있으며, 기존의 표현식보다 간단하게 값을 표현할 수 있게 하는 장점이 있다. 
+
+02.표현 언어는 '$' 문자와 표현식(expression), 그리고 중괄호 {}를 사용하여 값을 표현한다.
+
+    ${expression}
+
+03. 표현 언어는 아래와 같이 액션 태그나 사용자 정의 태그의 속성 값을 자숑할 수 있다.
+
+    <jsp:include page="/${image.file}/view_image.jsp" flush="true" />
+
+03. 또한 표현 언어는 스크립트가 아닌 곳에서도 표현식처럼 감ㅅ을 출력하기 위해 사용할 수 있다.
+
+    <b>${sessionScope.member.namer}</b>님 어서 오세요.
+
+04. 표현 언어의 표현식은 다음과 같은 기능을 한다.
+
+    1) 변수와 연산자를 포함한다.
+    2) JSP 내장 객체에 저장된 모든 속성과 자바빈 객체를 사용할 수 있다.
+    3) 별도의 내장 객체를 제공한다.
+
+05. 표현 언어는 자료형으로는 정수, 실수, 문자열, Boolean 값 및 널(null)과 같은 리터럴(literal)을 사용할 수 있으며 기본 형태는 다음과 같다.
+
+    ${name}     : 이 의미는 JSP의 표현식 <%= name %>    과 같은 의미를 가진다. 
+    
+    이런 수식은 표현 언어의 내장 객체나 자바빈 객체에도 적용할 수 있는데 (O) 
+        JSP의 스크립트릿, 선언부, 표현식 내부에서는 사용할 수 없고 (X)
+    액션 태그, 사용자 정의 태그, 및 HTML 코드 안에서 사용할 수 있다. (O)
+
+06. 표현 언어의 연산자
+    .       : 자바빈 객체의 속성이나 맵(Map)의 원소에 접근
+    []      : 배열이나 리스트의 원소에 접근
+    ()      : 연산의 우선 순서를 조정할 때 사용
+    a?b:c   : 조건 a가 참이면 b를 리턴하고 그렇지 않으면 c를 리턴
+    + - *   : 덧셈 뺄셈 곱셈
+    / or div: 나눗셈
+    % or mod: 나머지 구하기
+    == or = : 같다.
+    !=      : 다르다.
+    < or lt : 작다
+    > or gt : 크다
+    <= or le: 작거나 같다.
+    >= or ge: 크거나 같다.
+    && or and   : 논리곱
+    || 또는 or  : 논리합
+    ! or not    : 논리 부정
+    empty       : null인지 여부를 체크할 때 사용
+    func(args)  : 함수 호출
+
+07. 표현 언어의 내장 객체
+    pageScope       : JSP 내장 객체 pageContext에 저장된 속성의 [이름, 값]을 저장한 Map 객체
+    requestScope    : JSP 내장 객체 request에 저장된 속성의 [이름, 값]을 저장한 Map 객체
+    sessionScope    : JSP 내장 객체 session에 저장된 속성의 [이름, 값]을 저장한 Map 객체
+    applicationScope: JSP 내장 객체 application에 저장된 속성의 [이름, 값]을 저장한 Map 객체
+
+    param[이름]         = request.getParameter(이름)    의 결과와 동일
+    paramValues[이름]   = request.getParameterValues(이름)  의 결과와 동일
+    header[이름]        = request.getHeader(이름)   의 결과와 동일
+    headerValues[이름]  = request.getHeaders(이름)  의 결과와 동일
+
+    cookie      : request.getCookie()로 리턴되는 Cookie 배열을 [쿠키이름, 쿠키객체] 형태로 저장한 Map 객체
+    initParam   : initParam[이름]은 application.getInitParameter(이름)의 결과와 동일
+    pageContext : JSP 내장 객체 pageContext와 동일
+
+
+    2. param 내장 객체
+
+        <%@ page language="java" contenttype="text/html; charset=utf-8"
+            pageencoding="utf-8"%>
+        <% request.setcharacterencoding("utf-8"); %>
+        <!doctype html>
+        <html>
+        <head>
+        <meta charset="utf-8">
+        <title>13-5</title>
+        </head>
+        <body>
+            <form method="post">
+                이름: <input type="text" size=20 name="name" value="${param['name']}"><br>
+                나이: <input type="text" size=20 name="age" value="${param['age']}"><br>
+                주소: <input type="text" size=20 name="address" value="${param['address']}"><br>
+                
+                <input type="submit" value="확인">
+            </form>
+            이름: ${param.name}<br>
+            나이: ${param.age }<br>
+            주소: ${param.address }<br>
+            
+        </body>
+        </html>
+
+<-- 폼을 이용해서 name, age, address라는 세 개의 파라미터 값을 post 방식으로 자기 자신에게 전송한다. 따라서 맨 처음 실행하면 12-14번 라인에섯 값들을 출력하지 않지만 폼에 데이터를 입력하고 확인 버튼을 다시 클릭하면 입력된 값을 전송받아 출력하게 된다.
+
+
+    3. 표현 언어의 데이터 타입
+
+표현 언어에서는 Boolean, 정수, 실수, 문자열, null 등 다섯 가지 타입을 사용할 수 있다.
+
+    4. 영역 연동 내장 객체 사용하기
+
+표현 언어에서 page, request, session, application 영역에 저장된 속성에 접근할 떼에는 pageScope, requestScop[e, sessionScope, applicationScope 객체를 사용한다. 사용법은 다음과 같다.
+
+    ${pageScope.name}
+
+영역을 나타내는 내장 객체를 사용하지 않고 속성과 이름만 지정한 경우 page, request, session, application 각 영역을 차례대로 검색해 name 이라는 속성이 존재하는지 확인하고 값이 존재하면 그 값을 출력하게 된다.
+
+    5. 표현 언어와 자바빈
+
+자바빈(JavaBeans)이란 기본 생성자와 모든 멤버 변수에 대한 getter오아 setter 메서드를 가진 클래스를 말한다.자바빈 클래스를 JSP 페이지에서 사용하는 방법은 두 가지이다.
+첫 번째 방법은 <jsp:useBean> 액션 태그를 사용하여 자바빈 객체를 생성시키고, <jsp:setPrperty> 나 <jsp:getProperty> 액션 태그를 이용하여 자바빈 객체의 속성(멤버변수) 값을 변경하거나 읽어오는 것이다. 
+두 번째 방법은 page 지시어를 이용하여 자바빈 클래스를 import시키고 스크립트 코드에서 해당 클래스의 객체를 생성하여 사용하는 것이다.
+
+HTML 주석 <!--  --> 은 반드시 스크립트릿 바깥에 두거나, JSP 주석(<%-- --%>)을 사용해야 합니다.
+
+
+    13.2  JSTL
+
+사용자가 직접 만들어 사용하는 태그를 사용자 정의 태그 또는 커스텀 태그(custom tag)라고 하는데 이러한 사용자 태그 중에서 자주 사용되는 것을 모아서 표준화시킨 것이 바로 JSP 표준 태그 라이브러리(JSP Standard Tag Library, JSTL)이다.
+
+    1. JSTL 이란
+    2. JSTL이 제공하는 태그의 종류
+
+00. JSTL이 제공하는 태그
+
+라이브러리  지원기능                        접두어  URI
+
+    코어    변수, 흐름제어, URL 처리        c       http://java.sun.com/jsp/jstl/core
+    XML     XML 관련 처리                   x       http://java.sun.com/jsp/jstl/xml 
+    국제화  메시지 형식, 숫자 및 날짜 형식  fmt     http://java.sun.com/jsp/jstl/fmt 
+    데이터베이스    SQL                     sql     http://java.sun.com/jsp/jstl/sql
+    함수    컬렉션 처리, String 처리        fn      http://java.sun.com/jsp/jstl/functions
+
+01.
+JSTL은 표현언어(EL)와는 달리 별도의 라이브러리를 설치해야 사용할 수 있으며, 톰캣 홈페이지(tomcat.apache.org)에서 다운로드 받을 수 있다.
+
+
+    3. 코어 라이브러리
+
+코어 라이브러리(core library)는 자바의 기본 문법이나 변수 지정 등과 같은 코드를 지원하기 위해 제공되는 태그이다. 
+
+00. JSTL 코어 라이브러리의 태그와 기능
+
+    분류        태그    기능
+
+    변수처리    set     사용될 변수를 설정한다.
+                remove  설정된 변수를 제거한다.
+
+    흐름 제어   if      조건에 따라 내부 코드를 수행한다.
+                choose  다중 조건을 처리할 때 사용된다.
+                forEach foreach 구문과 같은 기능을 수행한다.
+
+    URL 처리    import  URL이 지정하는 자원을 삽입한다.
+                redirect    지정된 URL로 이동한다.
+                url     URL을 재작성한다.
+
+    기타        catch   예외 처리
+                out     출력
+
+01.
+위 태그들을 사용하면 복잡한 스크립트릿을 간단하게 변경하여 페이지를 작성할 수 있는데, 이러한 코어 라이브러리를 사용하려면 JSP 페이지 앞부분에 다음과 같은 taglib 지시어를 추가해야 한다.
+
+    <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+접두어(prefix)가 'c'이기 때문에 코어 라이브러리의 태그들은 '<c:xxx>' 형식으로 사용된다.
+
+    4. 변수 처리(set, remove 태그)
+
+    (1) <c:set> 태그
+
+00. <c:set> 태그는 표현 언어 변수의 값이나 표현 언어 변수의 property 값을 지정할 때 사용된다. 기본 형식은 다음과 같다.
+
+    <c:set var="변수이름" value="변수의값" [scope="영역"] />
+    <c:set var="변수이름" [scope="영역"]>변수의값</c:set>
+    <c:set target="객체이름" property="속성이름"  value="속성값" [scope="영역"] />
+
+01.
+var 속성에는 자바의 일반 변수 이름을 지정할 수 있다. value 속성에는 그 변수에 저장될 값을 지정하고, scope 속성에는 영역을 지정하는데, 지정하지 않으면 page가 기본 값으로 사용된다.
+
+02.
+target 속성에는 자바 코드에서 사용하는 일반 변수가 아닌 자바빈 객체 변수를 지정한다. 이 경우 property 속성에는 해당 객체가 가지고 있는 속성(멤버변수) 이름을 지정하고, value 속성에는 그 속성에 저장된 값을 지정한다.
+
+03. 13-9.jsp
+00. <c:set> 태그의 가장 일반적인 사용이다. 
+
+   	<c:set var="name1" value="Dori" />  // name1이란 변수에 "Dori"라는 값을 대입
+	name1 변수의 값: ${name1} <br>      // 출력
+	<c:set var="name2">Dorami</c:set>   // name2란 변수에 "Dorami"라는 값을 대입하고
+	name2 변수의 값: ${name2} <br>      // 출력
+
+01. import한 Member 클래스 유형
+
+    <%
+    Member m = new Member();            // Member() 클래스이 객체로 m을 생성
+	m.setName("이문형");                // 이하; 객체 m에 속성(이름, 나이, 주소) 값 부여
+	m.setAge(27);
+	m.setAddress("경기도 수원시 영통구 망포동");
+
+    request.setAttribute("m", m);       // 객체 m을 JSP의 페이지의 request 속성화; 표현언어에서 자바빈 객체를 사용하기 위해서 필수
+	%> 
+
+02. import한 객체 m을 name3 변수에 대입
+
+   	<c:set var="name3" value="<%=m.getName() %>" scope="request" />     
+            // 변수 name3에 객체 m의 getName() 메서드 실행 결과 대입
+	name3 변수의 값: ${name3}<br>               // 결과는 '이문형'
+	<c:set var="age" value="<%=m.getAge() %>" scope="request" />        // 변수 age에 m.getAge() 메서드 실행 결과를 대입
+	age 변수의 값: ${age} <br>                  // 결과는 29
+	<c:set var="address" value="${m.address}"/> 
+            // 변수 address에 들어갈 값에 자바빈 객체 m의 address 속성의 값을 대입하는 데 표현언어를 이용
+	address 변수의 값: ${address} <br>          // 결과는 "경기도 수원시 영통구 망포동"
+
+03. JSTL의target 속성을 이용하여 대상을 지정        <c:set target="어떤_객체" property="어떤_속성" value="새 값"> 처럼 사용
+
+    <c:set target="${m}" property="name" value="이재숙"/>
+	자바빈 객체 m의 name 속성의 값: ${m.name}<br>   
+            // 이 방식으로 표현언어를 사용하려면 JSP 영역속성화(setAttribute)가 필수적이다.
+	<c:set target="${m}" property="name" value="이금준" />
+	자바빈 객체 m의 name 속성의 값: <%=m.getName()%><br>   : JSP의 표현식을 사용..setAttribute() 불필요
+
+04. #{변수이름} 과 ${변수이름}
+
+    #{m.name} 처럼 사용하면  나중에 m.name의 값이 바뀌면 따라서 바뀌지만, ${m.name} 처럼 지정하면 m.name의 값이 바뀌어도 그 값이 변하지 않는다.
+
+    <c:set var="bestMember1" value="${m.name}" />
+	<c:set var="bestMember2" value="#{m.name}" />
+	bestMember1 변수의 값: ${bestMember1}<br>   // 이금준
+	bestMember2 변수의 값: ${bestMember2}<br>   // 이금준
+	<c:set target="${m}" property = "name" value="권혁순" />
+	bestMember1 변수의 값: ${bestMember1}<br>   // 이금준
+	bestMember2 변수의 값: ${bestMember2}<br>   // 권혁순
+
+05. 자바빈 객체 m을 변수 member에 대입하여 변수 member를 자바빈 객체변수로 사용할 수 있다.
+
+    <c:set var="member" value="${m}" />
+	${member.name}<br>      // 권혁순
+	${member.age}<br>       // 30
+	${member.address}<br>   // 서울
+
+    (2) <c:remove> 태그
+<c:remove> 태그는 <c:set> 태그로 설정된 변수를 삭제할 때 사용하며 기본형식은 다음과 같다.
+
+    <c:remove var="변수이름" [scope="영역] />
+<c:remove> 태그를 사용할 때 scope 속성을 지정하지 않으면 같은 이름을 갖는 모든 변수를 삭제하게 된다. 따라서 특정 영역의 변수만을 삭제하고 싶을 때에는 반드시 scope 속성을 지정해야 한다.
+
+    5. 흐름제어 태그
+
+    (1) <c:if 태그>     
+
+00. 조건식은 표현식이나 표현언어로 표현할 수 있으며 문자열을 값으로 가질 수 있지만, '#{...}형태의 표현언어는 사용할 수 없다.
+
+c:if test="조건">      
+........
+</c:if>
+
+    (2) <c:choose>, <c:when>, <c:otherwise> 태그
+00. 구조는 다음과 같다.
+    <c:choose>
+        <c:when test="조건1">  ... </c:when>
+        <c:when test="조건2">  ... </c:when>
+        <c:when test="조건3">  ... </c:when>
+    <c:otherwise> ...   </c:otherwise>
+    </c:choose>
+
+    (3) <c:forEach> 태그
+
+00. <c:forEac> 태그의 속성과 용도
+
+    items           : 반복 처리할 항목을 가진 배열이나 컬렉션
+    begin           : 반복문 시작을 나타내는 값 지정
+    end             : 반복문 끝을 나타내는 값 지정
+    step            : begin에서 얼마씩 증가할 것인지 지정
+    var             : 현재 항목을 가지고 있는 변수 이름
+    varStatus       : 반복문에서 현재의 상태 정보를 가진 변수 이름
+        first       : 현재 실행이 첫 번째 반복일 경우 true 
+        last        : 현재 실행이 마지막 반복일 경우 true 
+        current     : 현재 실행에서 사용되는 항목 
+        index       : 현재 실행에서 배열 첨자 값 
+        count       : 현재 실행이 몇 번째 반복인지 나타내는 수
+
+## 사례1:
+
+    <c:forEach var="i" begin="1" end="10" step="2">
+        <c:set var="s" value="${s+i}" />
+    </c:forEach>
+        s값: ${s}
+
+## 사례2:
+
+    <c:set var="arr" value="<%=new int[] {10, 20, 30, 40, 50} %>" />
+
+    <c:forEach var="a" items="${arr}" begin="0" end="4" varStatus="status">
+        <tr><td>${a}(${status.current})</td>    // 현재 배열 원소를 참조
+            <td>${status.count}</td>            // 현재 사용하고 있는 배열의 첨자를 참조
+            <td>${status.index}</td></tr>       // 현재 반복문의 실행횟수
+    </c:forEach>
+
+
+    6. URL 처리 태그    : <c:import>, <c:url>, <c:redirect> 태그 등이 있다.
+
+    (1) <c:import> 태그
+
+<c:import> 태그는 <jsp:incluide> 태그와 비슷한 기능을 수행하는데 특정 URL의 결과를 읽어 와 현재 위치에 삽입하거나 표현 언어 변수에 저장할 때 사용된다. <jsp:include> 태그가 같은 웹 애플리케이션 내에 위치한 파일을 가져오는 데 국한된다면 <c:import>는 위치에 상관 없이 적용할 수 있다. 다음은 그 적용 예이다.
+
+    <c:import url="https://www.oracle.com">
+    </c:import>
+
+<c:import> 태그는 <c:param> 태그와 함께 사용될 수 있는데 <c:param> 태그는 요청 파라미터를 함께 전송할 때 사용한다.
+
+    <c:import url="/test.jsp">                  =   ".../test.jsp?name="Jimmy"&address="서울 강북구 미아동"
+        <c:param name="name" value="Jimmy" />
+        <c:param name="address" value="서울 강북구 미아동" />
+    </c:import>
+
+    (2) <c:url> 태그
+
+<c:url> 태그는 URL을 생성시켜 준다. 기본문법은 다음과 같다.
+
+    <c:url value="URL" [var="변수"] [scope="영역"]>
+        <c:param name="이름" value="값" />
+    </c:url>
+
+    (3) <c:redirect> 태그   : <jsp:forward> 액션 태그처럼 지정한 페이지로 이동시킬 때 사용한다.
+
+    <c:redirect url="URL" >
+        <c:param name="이름" value="값" />
+    </c:redirect>
+
+
+    7. 기타 태그
+
+    (1) <c:out> 태그    : 웹 브라우저에 문자열을 출력하는 용도로 사용한다.
+
+    <%
+        String contents = "<h1>안녕하세요<br>태그 라이브러리의 사용법입니다</h1>;
+    %>
+    <c:out value="<%=contents %>" escapexml="true" /><br>       <!-- 특수문자(HTML 태그)를 그대로 출력 -->
+    <c:out value="<%=contents %>" escapexml="false" /><br>      <!-- 웹 브라우저의 형태로 출력 -->
+
+    (2) <c:catch> 태그  : 발생된 예외정보를 표현 언어 변수에 저장할 때ㅔ 사용하는 태그
+
+    <c:catch var="ex">
+    ......
+    </c:catch>
+        <c:if test="${ex !=null}">
+        다음과 같은 예외가 발생하였습니다. <br>
+    ${ex}
+    </c:if>
+
+    8. 표현 언어의 함수
+
+JSTL은 표현 언어에서 사용 가능한 함수를 제공하는데 JSP 페이지에서 이들 함수를 사용하려면 다음과 같은 taglib 지시어를 추가해야 한다.
+        
+            <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+
+00. JSTL의 표현언어에서 사용 가능한 함수와 기능
+
+    contains(str1, str1)        : 문자열 str1에 문자열 str2가 포함되어 있으면 true, 그렇지 않으면 false를 리턴
+    containsIgnoreCase(str1, str1)  : contains와 동일하나 대소문자를 구분하지 않는다.
+
+    startsWith(str1, str1)      : 문자열 str1이 문자열 str2로 시작하면 true, 그렇지 않으면 false를 리턴
+    endsWith(str1, str1)        : 문자열 str1에 문자열 str2로 끝나면 true, 그렇지 않으면 false를 리턴
+    
+    escapeXML(str)              : 문자열 str에 들어 있는 특수문자를 반환
+    join(array, str)            : 배열 array에 저장된 문자열을 합치는 데 각 문자열 사이에 문자열 str이 들어감
+
+    indexOf(str1, str1)         : 문자열 str1에서 문자열 str2의 첫 위치를 리턴
+    length(obj)                 : obj가 문자열인 경우 길이, 컬렉션인 경우에는 원소의 개수를 리턴
+    replace(str, src, dest)     : 문자열 str에 있는 문자열 src를 문자열 desc로 대체
+
+    split(str1, str2)           : 문자열 str1을 str2에 지정된 문자열을 기준으로 분리해서 배열로 리턴
+    substring(str1, idx1, idx2) : 문자열 str1에서 위치 idx1부터 idx2 까지의 문자열을 리턴, idx2가 -1이면 맨 끝가지의 문자열 리턴
+    substringAfter(str1, str2)  : 문자열 str1에서 문자열str2 이후의 문자열을 리턴
+    substringBefore(str1, str2) : 문자열 str1에서 문자열str2 이전의 문자열을 리턴
+
+    toLowerCase(str)            : 소문자로 변환
+    toUpperCase(str)            : 대문자로 변환
+
+    trim(str)                   : 문자열 str 앞/뒤에 나오는 공백 문자를 제거한 문자열을 리턴
+
+
+
+제 13 장 표현 언어와 JSTL (Summary)
+
+    1. 표현 언어가 JSO 2.0 버전에 포함되면서 웹 컨테이너가 직접 표현 언어를 해석할 수 있고, 자바 코드를 사용해야 했던 모든 곳에서 표현 언어를 사용할 수 있게 되었다.
+    2. 표현 언어는 JSP의 스크립트 요소인 스크립트릿, 표현식, 선언부를 제외한 나머지 부분에서 사용할 수 있으며 기존의 표현식보다 간단하게 값을 표현할 수 있는 장점이 있다.
+    3. 표녀 언어에서 객체에 저장된 값에 접근할 때 '.'이나 '[]'를 사용한다. 예를 들어 cookie.name과 cookie['name']은 같은 결과를 리턴한다.
+    4. 표현 언어에서 page, request, session, application 영역에 저장된 속성에 접근할 때에는 pageScope, requestScope, sessionScope, applicationScope 객체를 사용한다. 
+    5. 표현 언어를 사용하여 자바빈 객체의 속성을 참조할 수 있다.
+    6. 사용자가 직접 사용하는 태그를 사용자 정의 태그라고 하는데, 이러한 사용자 정의 태그 중에서 자주 사용되는 것을 모아서 표준화시킨 것이 JSTL이다.
+    7. JSTL에서는 코어, XML, 데이터베이스 및 함수의 다섯 가지 태그 라이브러리를 제공하며 접두어는 순서대로 c, x, fmt, sql, fn 이다.
+    8. JSTL의 코어 라이브러리는 자바의 기본 문법이나 변수 지정 등과 같은 코드를 지원하기 위하여 제공되는 태그들이다.
+    9. URL 처리와 관련된 태그에는 <c:import>, <c:url>, <c:redirect> 태그 등이 있다.
+    10. JSTL은 표현 언어에서 사용 가능한 함수를 제공한다.

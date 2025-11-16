@@ -1,0 +1,188 @@
+제 12 장 DAO와 DTO
+
+DAO와 DTO는 모두 자바로 작성된 클래스로 DAO는 MariaDB와 같은 데이터 소스에 연결하고 SQL 구문을 실행하는 등의 기능을 수행하기 위한 자바 클래스이다. 또 그 과정에서 여러 번 데이터를 주고받아야 할 때 데이터를 표현하는 자바 클래스가 DTO이다.
+
+    12.1 프로젝트 생성하기
+
+00.
+이제부터 'MariaDB에 연결하기', 'SQL 구문을 실행하고 결과 처리하기' 부분을 DAO(Data Access Object)를 사용해 구현하고, 그 과정에서 여러 개의 데이터를 주고받을 필요가 있는 부분은 DTO(Data Transfer Object)를 이용하여 대체하게 될 것이다.
+
+01.
+일반적으로 DBMS 연동 프로그램에서 테이블과 레크드에 대응되는 DTO를 먼저 만들고, 그 DTO를 이용해서 DBMS와 연동할 때 사용될 수 있는 DAO를 만든다. DTO는 대응되는 레코드에서 각 필드의 값을 저장하고 조회할 수 있는 메서드로 구성되고  DAO는 DBMS에 연결한 후 DTO를 이용하여 SQL 구문을 실행하고 결과를 리턴하는 메서드로 구성된다.
+
+
+    12.2 DTO 클래스 만들기
+
+00. DTO 클래스 생성)
+동적 웹 프로젝트의 (com.member.db)에서 마우스 오른쪽 버튼을 클릭 New -> Class를 선택하고 클래스 이름으로 MemberDTO를 입력하고 'Finish' 버튼을 클릭하여 DTO 클래스 생성
+
+01. 
+MemberDTO.java에 클래스 멤버로 member를 등록하고 초기값을 0 또는 null로 지정
+
+02.
+편집기 화면에서 마우스 오른쪽 버튼을 클릭한 다음 'Source - Generate Getters and Setters' 메뉴를 선택하면 소스 파일에 getter 메서드와 setter 메서드들이 자동으로 입력된다.
+
+03.
+그리고 저장하면 MemberDTO.java 가 생성된다.
+
+
+    12.3 DAO 클래스 만들기
+
+00.
+select insert, update 구문을 실행할 때 DTO 클래스를 사용해야 한다. 
+왜냐하면 select 구문은 MariaDB로부터 검색된 결과를 받아올 때,  insert와 updated 구문은 입력된 결과를 MariaDB로 보낼 때 각각 DTO 클래스를 사용해야 하기 때문이다. 
+(delete 구문의 경우에는 삭제할 레코드의 id 필드만 지정하면 되기 때문에 DTO를 사용할 필요가 없다.)
+
+01. DAO 클래스 생성하기
+
+동적 웹 프로젝트 MariaDB2TEST에서 마우스 오른쪽 버튼을 클릭 New -> Class를 선택하고 클래스 이름으로 MemberDAO를 입력하고 'Finish' 버튼을 클릭하여 DAO 클래스 생성
+
+    1. getConnection(): MariaDB와 연결
+
+	private Connection getConnection() throws Exception {
+		Class.forName("org.mariadb.jdbc.Driver");
+		String url = "jdbc:mariadb:/localhost:3306/my_db";
+		String user = "user";
+		String pw = "user1234";
+		Connection con = DriverManager.getConnection(url, user, pw);
+		return con;
+	}
+
+    2. selectAll(): 모든 레코드를 select
+
+이 메서드는 member 테이블의 모든 메서드를 리턴하는 메서드이다. MemberDTO 클래스는 member 테이블에서 하나의 레코드와 대응된다. 즉 MemberDTO  클래스로 생성된 하나의 객체에 member 테이블에 저장되는 하나의 레코드 정보를 저장할 수 있다. 따라서 member 테이블의 모든 레코드를 조회하려면 MemberDTO 클래스로 생성된 여러 개의 객체를 다뤄야 한다. 
+이를 위해서 ArrayList 클래스 객체를 하나 만들고 member 테이블에서 검색된 레코드를 MemberDTO 클래스 객체에 저장한 후 ArrayList 객체에 추가하는 방법을 사용한다.
+
+    	public ArrayList<MemberDTO> selectAll() {		//제네릭 <MemberDTO> 는 자료형을 의미한다. 제네릭을 쓰면 형변환이 필요 없다.
+			// 즉 selectAll 메서드는 MemberDTO 객체들을 담은 ArrayList 를 반혼한다는 의미
+			ArrayList<MemberDTO> memberList = new ArrayList<MemberDTO>();	// memberList 라는 이름의 ArrayList를 만든다.
+				// 그 리스트에는 MemberDTO 타입만 담을 수 있다.
+			try (
+				Connection con = getConnection();
+				Statement stmt = con.createStatement();
+				ResultSet rs = stmt.executeQuery("select * from member");
+				){
+			while (rs.next()) {
+				MemberDTO member = new MemberDTO();
+				member.setId(rs.getInt("id"));
+				member.setPass(rs.getString("pass"));
+				member.setName(rs.getString("name"));
+				member.setPhone(rs.getString("phone"));
+				member.setAddress(rs.getString("address"));
+				memberList.add(me,ber);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return memberList;
+	}
+
+    3. selectOne(): 레코드 하나를 select
+
+selectOne() 메서드는 int형 매개변수로 id를 받아 member 테이블에서 id 필드의 값이 매개변수의 값과 같은 레코드를 찾아서 리턴하는 기능을 수행한다.
+ 
+    	public MemberDTO selectOne(int id) {
+		MemberDTO mb = new MemberDTO();
+		try(
+				Connection con = getConnection();
+				Statement stmt = con.createStatement();
+				ResultSet rs = stmt.executeQuery(String.format("select * from member where id=%s", id));
+			){
+				rs.next();
+				mb.setId(rs.getInt("id"));
+				mb.setPass(rs.getString("pass"));
+				mb.setName(rs.getString("name"));
+				mb.setPhone(rs.getString("phone"));
+				mb.setAddress(rs.getString("address"));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return mb;
+	}
+
+
+    4. updateOne(): 레코드 하나를 update
+
+member 테이블에 저장된 레코드 하나를 수정하려면 수정할 내용을 MemberDTO 객체로 전달받고 그 내용으로 update 구문을 실행한다.
+update)One() 메서드는 매개변수인 MemberDTO 객체에 저장된 정보를 이용하여 member 테이블의 레코드들 중에서 id 필드 값이 매개변수로 주어지는 객체의 id 값과 같은 레코드를 수정한다.
+
+
+    	public void updateOne(MemberDTO mb) {
+		try (
+				Connection con = getConnection();
+				Statement stmt = con.createStatement();
+				){
+					String sql = String.format("update member set pass='%s', name='%s', phone='%s', address='%s' where id=%s", 
+							mb.getPass(), mb.getName(), mb.getPhone(), mb.getAddress(), mb.getId());
+					stmt.executeUpdate(sql);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+    5. deleteOne(): 레코드 하나를 delete
+
+
+member 테이블에 저장된 레코드 하나를 삭제하려면 삭제하려는 레코드이 id 값을 매개변수 넘겨 받은 후 delete 구문을 실행하면 된다. 따라서 deleteONe() 메서드에서는 DTO를 사용하지 않는다.
+
+    	public void deleteOne(int id) {
+		try(
+				Connection con = getConnection();
+				Statement stmt = con.createStatement();
+			){
+				String sql = String.format("delete from member where id=%s", id);
+				stmt.executeUpdate(sql);
+		} catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+    6. insertOne(): 레코드 하나를 insert
+
+member 테이블에 레코드 하나를 삽입하려면 MemberDTO() 객체를 이용하여 삽입할 데이터를 전달받고 insert 구문을 실행한다.
+
+
+
+    12.5 DAO와 DTO의 효과
+
+00.
+DAO, DTO를 사용하면 MariaDB와 연동하기 위한 코드를 DAO 클래스로 구현하고 MariaDB와 주고 받아야 할 데이터는 DTO 클래스로 구현할 수 있기 때문에 비슷한 코드의 중복을 최소화하고 SQL 구문을 직접 JSP 프로그램에 넣을 필요가 없다. 이로써 만약 MariaDB 연결과 관련된 정보가 변경되거나 member 테이블의 스키마가 변경되더라도 JSP 프로그램의 수정을 최소화 할 수 있다.
+
+
+제 12 장 DAO와 DTO (Summary)
+
+1. DTO와 DAO는 자바로 작성된 클래스이다.
+2. DTO는 테이블의 레코드를 표현하는 클래스로 JSP 프로그램과 DBMS가 데이터를 주고 받을 때 사용된다. (스키마가 DTO 클래스의 멤버가 되고, 각각의 멤버(필드)에 대하여 getter와 setter가 메서드로 제공된다.
+3. DAO는 JSP 프로그램에서 DBMS와 연동할 때 사용된다. 즉 SQL의 selectAll(), selectOne(), updateOne(), deleteOne(), insertOne() 등을 메서드를 가지고 있는 클래스이다.
+
+4. DTO는 테이블을 구성하는 필드와 대응되는 멤버 변수를 가지고 각 변수들에 대한 getter 메서드와 setter 메서드로 구성된다.
+5. DAO는 DBMS 연결, SQL 구문 실행 등에 필요한 멤버 메서드로 구성되고 DBMS와 데이터를 주고받을 때 DTO 객체를 사용한다.
+
+6. DAO와 DTO를 사용하면 JSP 코드에서 DBMS 연결 정보와 SQL 구문 등을 감출 수 있다.
+
+
+### DTO 클래스가 db  필드를 각각 getter와 setter 메서드로 구현해 놓는 이유가 뭐야? DTO에 getter/setter를 만드는 이유는:
+
+    1) 데이터 캡슐화
+        : DTO의 핵심 목적은 데이터를 안전하게 담는 객체를 만드는 것입니다. 
+          그래서 필드는 대부분 private 으로 숨겨 놓고 대신 getter/setter로만 접근하게 만듭니다.
+          이유: 외부에서 필드에 직접 접근하면 데이터가 마음대로 바뀜 → 위험
+                setter 안에서 값 검증을 할 수도 있음
+                privacy 유지 (OOP 4대 원칙 중 캡슐화)
+    2) DB와 객체 간 매핑을 쉽게 하기 위해
+        : DAO가 DB를 읽어 오면서 DTO에 값을 넣습니다: mb.setName(rs.getString("name"));
+          JSP나 Servlet에서 DTO 값을 읽습니다:    mb.getName();
+          이렇게 일관된 인터페이스로 데이터 접근을 가능하게 합니다.
+    3) 여러 계층에서 일관된 데이터 전달
+        : DTO(Data Transfer Object)는 여러 계층을 지나갑니다: DB → DAO → DTO → Servlet → JSP
+          필드를 직접 사용하면 구조가 바뀔 때 위험하지만 getter/setter는 변경에 유연합니다.
+    4) 필드 변경 시 유지보수 용이
+        : 필드가 private이고, setter/getter가 public이기 때문에 데이터 구조를 내부적으로 바꿔도 
+          외부는 그대로 사용 가능합니다. 즉, DTO는 API 같은 역할을 합니다.
+    5) 객체지향 원칙 준수
+        :DTO는 DB의 한 row를 “객체 한 개”로 표현한 것입니다. 
+         객체지향 프로그래밍에서는 데이터는 private, 접근은 getter/setter  
+         이 기본 패턴(POJO)을 따르는 것이 가장 안전합니다
+    6) JSP/EL에서 사용하기 편리            : EL에서는 getter만 호출할 수 있습니다.
+
+        즉, 안전하고 유지보수성이 높은 애플리케이션 구조를 만들기 위해 반드시 필요합니다.
